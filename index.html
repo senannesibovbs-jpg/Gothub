@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crystal Miner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: white;
+        }
+
+        .clouds {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            opacity: 0.7;
+        }
+
+        .cloud:before {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+        }
+
+        .cloud:after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+        }
+
+        .cloud1 {
+            width: 100px;
+            height: 40px;
+            top: 20%;
+            left: -100px;
+            animation: float1 20s infinite linear;
+        }
+
+        .cloud1:before {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 10px;
+        }
+
+        .cloud1:after {
+            width: 60px;
+            height: 20px;
+            top: -10px;
+            right: 10px;
+        }
+
+        .cloud2 {
+            width: 80px;
+            height: 30px;
+            top: 40%;
+            right: -80px;
+            animation: float2 25s infinite linear;
+        }
+
+        .cloud2:before {
+            width: 40px;
+            height: 40px;
+            top: -20px;
+            left: 15px;
+        }
+
+        .cloud2:after {
+            width: 50px;
+            height: 15px;
+            top: -5px;
+            right: 15px;
+        }
+
+        @keyframes float1 {
+            0% { left: -100px; }
+            100% { left: 100%; }
+        }
+
+        @keyframes float2 {
+            0% { right: -100px; }
+            100% { right: 100%; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .balance-btn, .shop-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        .start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 70vh;
+        }
+
+        .app-title {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .mining-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .mining-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            border: none;
+            padding: 20px 40px;
+            border-radius: 25px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+        }
+
+        .mining-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .mining-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .hammer-animation {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: hammer 0.5s ease-in-out;
+        }
+
+        @keyframes hammer {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-30deg) translateY(-10px); }
+        }
+
+        .timer {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .timer-text {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .timer-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            color: white;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .modal-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        .close-btn {
+            background: #666;
+        }
+
+        .shop-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .shop-item-name {
+            font-size: 18px;
+        }
+
+        .shop-item-price {
+            font-size: 16px;
+            color: #ffd700;
+        }
+
+        .buy-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .balance-display {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            gap: 10px;
+        }
+
+        .balance-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            flex: 1;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .reward-modal {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #333;
+        }
+
+        .reward-amount {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .mining-animation {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            font-size: 2em;
+            z-index: 100;
+        }
+
+        .center-mining-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4em;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        .hammer-hit {
+            animation: hammerHit 1s infinite;
+        }
+
+        @keyframes hammerHit {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-15deg) translateX(-5px); }
+            75% { transform: rotate(15deg) translateX(5px); }
+        }
+
+        .farming-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            padding: 15px 25px;
+            border-radius: 20px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .farming-btn:hover {
+            transform: translateX(-50%) scale(1.05);
+        }
+
+        .plant-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .plant-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .plant-emoji {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .plant-price {
+            color: #ffd700;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .plant-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .plant-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+
+        .planted-status {
+            background: rgba(46, 204, 113, 0.9);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+        }
+
+        .harvest-ready {
+            background: rgba(255, 193, 7, 0.9);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .farming-inventory {
+            margin: 20px 0;
+        }
+
+        .inventory-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 10px;
+            margin: 5px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .use-btn {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            border: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .use-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+
+        .wallet-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .wallet-btn {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .wallet-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .minimum-amount {
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        @media (max-width: 480px) {
+            .app-title {
+                font-size: 2.5em;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+
+            .farming-btn {
+                position: static;
+                transform: none;
+                margin: 20px auto;
+                display: block;
+            }
+
+            .farming-btn:hover {
+                transform: scale(1.05);
+            }
+
+            .mining-animation {
+                bottom: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="clouds">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+    </div>
+
+    <div class="container">
+        <div id="startScreen" class="start-screen">
+            <div class="app-title">💎 Crystal Miner</div>
+            <button class="start-btn" onclick="startApp()">Başla</button>
+        </div>
+
+        <div id="mainApp" style="display: none;">
+            <div class="header">
+                <button class="shop-btn" onclick="openShop()">🛒 Dükan</button>
+                <button class="balance-btn" onclick="openTransfer()">💰 Balans</button>
+            </div>
+
+            <div class="balance-display">
+                <div class="balance-item">
+                    <div>💎 Kristallar</div>
+                    <div id="crystalBalance">0</div>
+                </div>
+                <div class="balance-item">
+                    <div>🪙 TON</div>
+                    <div id="tonBalance">0.00</div>
+                </div>
+            </div>
+
+            <div class="mining-screen" id="miningScreen" style="display: block;">
+                <button id="miningBtn" class="mining-btn" onclick="startMining()">⛏️ Mining Başlat</button>
+                
+                <div id="hammerAnimation" style="display: none;">
+                    <div class="hammer-animation">🔨</div>
+                    <div>Qazıram...</div>
+                </div>
+
+                <div class="timer" id="miningTimer" style="display: none;">
+                    <div class="timer-text">Kristal Tapma Vaxtı</div>
+                    <div class="timer-value" id="timerValue">01:00:00</div>
+                </div>
+            </div>
+
+            <!-- Mining Animation -->
+            <div id="miningAnimation" class="mining-animation" style="display: none;">
+                🔨 🪨
+            </div>
+
+            <!-- Center Mining Animation -->
+            <div id="centerMiningAnimation" class="center-mining-animation hammer-hit" style="display: none;">
+                🪨🔨
+            </div>
+
+            <!-- Farming Button -->
+            <button class="farming-btn" onclick="openFarming()">🌲 Bitki Ək</button>
+        </div>
+    </div>
+
+    <!-- Transfer Modal -->
+    <div id="transferModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">💰 Transfer</div>
+            <div class="input-group">
+                <label>Kristal Miqdarı (min: 10,000)</label>
+                <input type="number" id="crystalAmount" min="10000" placeholder="10000">
+            </div>
+            <div class="input-group">
+                <label>TON miqdarı</label>
+                <input type="text" id="tonAmount" readonly>
+            </div>
+            <button class="modal-btn" onclick="confirmTransfer()">Təsdiq Et</button>
+            
+            <div class="wallet-section">
+                <div class="modal-title">💳 Wallet</div>
+                <div class="wallet-info">
+                    <div class="minimum-amount">Minimum çıxarış: 2.00 TON</div>
+                    <div>Cüzdanınızı bağlayın və TON çıxarın</div>
+                </div>
+                <button class="wallet-btn" onclick="connectWallet()">🔗 Telegram Cüzdan Bağla</button>
+                <button class="wallet-btn" onclick="withdrawTON()">💸 TON Çıxar</button>
+            </div>
+            
+            <button class="modal-btn close-btn" onclick="closeModal('transferModal')">Bağla</button>
+        </div>
+    </div>
+
+    <!-- Shop Modal -->
+    <div id="shopModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">🛒 Çəkic Dükanı</div>
+            
+            <div class="shop-item">
+                <div>
+                    <div class="shop-item-name">Rare 🔨</div>
+                    <div class="shop-item-price">0.05 TON</div>
+                </div>
+                <button class="buy-btn" onclick="buyHammer('rare', 0.05)">Al</button>
+            </div>
+
+            <div class="shop-item">
+                <div>
+                    <div class="shop-item-name">Super 🔨</div>
+                    <div class="shop-item-price">0.7 TON</div>
+                </div>
+                <button class="buy-btn" onclick="buyHammer('super', 0.7)">Al</button>
+            </div>
+
+            <div class="shop-item">
+                <div>
+                    <div class="shop-item-name">Ultra Super 🔨</div>
+                    <div class="shop-item-price">4 TON</div>
+                </div>
+                <button class="buy-btn" onclick="buyHammer('ultra', 4.0)">Al</button>
+            </div>
+
+            <button class="modal-btn close-btn" onclick="closeModal('shopModal')">Bağla</button>
+        </div>
+    </div>
+
+    <!-- Reward Modal -->
+    <div id="rewardModal" class="modal">
+        <div class="modal-content reward-modal">
+            <div class="modal-title">🎉 Təbriklər!</div>
+            <div>Siz qazandınız:</div>
+            <div class="reward-amount" id="rewardAmount">0</div>
+            <div>💎 Kristal</div>
+            <button class="modal-btn" onclick="closeModal('rewardModal')">Götür</button>
+        </div>
+    </div>
+
+    <!-- Farming Modal -->
+    <div id="farmingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">🌲 Bitki Ək</div>
+            
+            <div class="plant-grid">
+                <div class="plant-item">
+                    <div class="plant-emoji">🪾</div>
+                    <div>Kiçik Bitki</div>
+                    <div class="plant-price">250 💎</div>
+                    <button class="plant-btn" onclick="buyPlant('small', 250, '🪾')">Al</button>
+                    <div id="smallPlantStatus" class="planted-status" style="display: none;">Əkilib</div>
+                </div>
+
+                <div class="plant-item">
+                    <div class="plant-emoji">🌴</div>
+                    <div>Palm Ağacı</div>
+                    <div class="plant-price">800 💎</div>
+                    <button class="plant-btn" onclick="buyPlant('palm', 800, '🌴')">Al</button>
+                    <div id="palmPlantStatus" class="planted-status" style="display: none;">Əkilib</div>
+                </div>
+
+                <div class="plant-item">
+                    <div class="plant-emoji">🌵</div>
+                    <div>Kaktus</div>
+                    <div class="plant-price">1300 💎</div>
+                    <button class="plant-btn" onclick="buyPlant('cactus', 1300, '🌵')">Al</button>
+                    <div id="cactusPlantStatus" class="planted-status" style="display: none;">Əkilib</div>
+                </div>
+
+                <div class="plant-item">
+                    <div class="plant-emoji">🌻</div>
+                    <div>Günəbaxan</div>
+                    <div class="plant-price">1480 💎</div>
+                    <button class="plant-btn" onclick="buyPlant('sunflower', 1480, '🌻')">Al</button>
+                    <div id="sunflowerPlantStatus" class="planted-status" style="display: none;">Əkilib</div>
+                </div>
+
+                <div class="plant-item">
+                    <div class="plant-emoji">🌾</div>
+                    <div>Buğda (Premium)</div>
+                    <div class="plant-price">3000 💎</div>
+                    <button class="plant-btn" onclick="buyPlant('wheat', 3000, '🌾')">Al</button>
+                    <div id="wheatPlantStatus" class="planted-status" style="display: none;">Əkilib</div>
+                </div>
+            </div>
+
+            <div class="farming-inventory">
+                <h3>🎒 Inventar</h3>
+                <div id="inventoryList"></div>
+            </div>
+
+            <button class="modal-btn close-btn" onclick="closeModal('farmingModal')">Bağla</button>
+        </div>
+    </div>
+
+    <script>
+        let gameData = {
+            crystals: 0,
+            ton: 0.00,
+            miningActive: false,
+            miningTimer: null,
+            plants: {},
+            inventory: {
+                superHammer: 0,
+                ultraHammer: 0,
+                rarePickaxe: 0,
+                crystalBooster: 0,
+                timeReducer: 0
+            },
+            hammerEffectActive: false,
+            hammerEffectEnd: null,
+            walletAddress: 'UQAs3cgBB9_Dl8KLaAqC4cuJ_K6x0TluPTgH9CqzdlzJNhxF'
+        };
+
+        function startApp() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+        }
+
+        function startMining() {
+            if (gameData.miningActive) return;
+
+            gameData.miningActive = true;
+            const miningBtn = document.getElementById('miningBtn');
+            const hammerAnimation = document.getElementById('hammerAnimation');
+            const miningTimer = document.getElementById('miningTimer');
+            const miningAnimationDiv = document.getElementById('miningAnimation');
+            const centerMiningAnimation = document.getElementById('centerMiningAnimation');
+
+            miningBtn.disabled = true;
+            miningBtn.textContent = 'Mining Aktiv...';
+            
+            // Show hammer animation
+            hammerAnimation.style.display = 'block';
+            miningAnimationDiv.style.display = 'block';
+            miningAnimationDiv.classList.add('hammer-hit');
+            centerMiningAnimation.style.display = 'block';
+            
+            setTimeout(() => {
+                hammerAnimation.style.display = 'none';
+                centerMiningAnimation.style.display = 'none';
+                miningTimer.style.display = 'block';
+            }, 1000);
+
+            // Start 1 hour timer (or 3 minutes if super hammer is active)
+            let baseTime = 3600; // 1 hour in seconds
+            if (gameData.hammerEffectActive && gameData.hammerEffectEnd > Date.now()) {
+                baseTime = 180; // 3 minutes
+            }
+            
+            let timeLeft = baseTime;
+            gameData.miningTimer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay(timeLeft);
+
+                if (timeLeft <= 0) {
+                    completeMining();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            
+            const timeString = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            document.getElementById('timerValue').textContent = timeString;
+        }
+
+        function completeMining() {
+            clearInterval(gameData.miningTimer);
+            gameData.miningActive = false;
+
+            // Reset UI
+            const miningBtn = document.getElementById('miningBtn');
+            const miningTimer = document.getElementById('miningTimer');
+            const miningAnimationDiv = document.getElementById('miningAnimation');
+            
+            miningBtn.disabled = false;
+            miningBtn.textContent = '⛏️ Mining Başlat';
+            miningTimer.style.display = 'none';
+            miningAnimationDiv.style.display = 'none';
+            miningAnimationDiv.classList.remove('hammer-hit');
+
+            // Generate reward (common values: 5, 10, 28, 30, 120)
+            const commonRewards = [5, 10, 28, 30, 120];
+            const isCommon = Math.random() < 0.7; // 70% chance for common reward
+            
+            let reward;
+            if (isCommon) {
+                reward = commonRewards[Math.floor(Math.random() * commonRewards.length)];
+            } else {
+                reward = Math.floor(Math.random() * 300) + 1;
+            }
+
+            // Apply hammer bonus if active
+            if (gameData.hammerEffectActive && gameData.hammerEffectEnd > Date.now()) {
+                reward *= 2; // Double reward with super hammer
+            }
+
+            gameData.crystals += reward;
+            updateBalance();
+            showReward(reward);
+        }
+
+        function showReward(amount) {
+            document.getElementById('rewardAmount').textContent = amount;
+            document.getElementById('rewardModal').style.display = 'flex';
+        }
+
+        function openTransfer() {
+            document.getElementById('transferModal').style.display = 'flex';
+            document.getElementById('crystalAmount').oninput = calculateTon;
+        }
+
+        function calculateTon() {
+            const crystalAmount = document.getElementById('crystalAmount').value;
+            const tonAmount = (crystalAmount / 50000).toFixed(4); // 10000 kristal = 0.2 TON
+            document.getElementById('tonAmount').value = tonAmount;
+        }
+
+        function confirmTransfer() {
+            const crystalAmount = parseInt(document.getElementById('crystalAmount').value);
+            
+            if (crystalAmount < 10000) {
+                alert('Minimum transfer 10,000 kristaldır!');
+                return;
+            }
+
+            if (crystalAmount > gameData.crystals) {
+                alert('Kifayət qədər kristalınız yoxdur!');
+                return;
+            }
+
+            const tonAmount = crystalAmount / 50000;
+            gameData.crystals -= crystalAmount;
+            gameData.ton += tonAmount;
+
+            updateBalance();
+            closeModal('transferModal');
+            alert(`${crystalAmount} kristal ${tonAmount.toFixed(4)} TON-a çevrildi!`);
+        }
+
+        function openShop() {
+            document.getElementById('shopModal').style.display = 'flex';
+        }
+
+        function buyHammer(type, price) {
+            // Create TON payment URL with wallet address
+            const tonAmount = price;
+            const paymentUrl = `https://app.tonkeeper.com/transfer/${gameData.walletAddress}?amount=${tonAmount * 1000000000}&text=Buy_${type}_hammer`;
+            
+            // Alternative payment URL for Telegram Wallet
+            const telegramWalletUrl = `https://wallet.tg/send?to=${gameData.walletAddress}&amount=${tonAmount}&text=Buy_${type}_hammer`;
+            
+            // Show payment options
+            if (confirm(`${type} çəkic almaq üçün ${price} TON ödəyin. Telegram Wallet ilə ödəyə bilərsiniz.`)) {
+                // Try Telegram Wallet first, fallback to Tonkeeper
+                window.open(telegramWalletUrl, '_blank');
+                
+                // After a delay, show alternative option
+                setTimeout(() => {
+                    if (confirm('Telegram Wallet açılmadısa Tonkeeper istifadə edin?')) {
+                        window.open(paymentUrl, '_blank');
+                    }
+                }, 3000);
+            }
+        }
+
+        function connectWallet() {
+            const walletUrl = `https://t.me/wallet?startattach&choose=address`;
+            window.open(walletUrl, '_blank');
+            alert('Telegram Wallet açılır. Cüzdanınızı bağlayın.');
+        }
+
+        function withdrawTON() {
+            if (gameData.ton < 2.0) {
+                alert(`Minimum çıxarış məbləği 2.00 TON-dur. Sizin balansınız: ${gameData.ton.toFixed(4)} TON`);
+                return;
+            }
+
+            const withdrawAmount = prompt(`Çıxarmaq istədiyiniz TON miqdarını daxil edin (Balans: ${gameData.ton.toFixed(4)} TON):`);
+            
+            if (!withdrawAmount || parseFloat(withdrawAmount) < 2.0) {
+                alert('Minimum 2.00 TON çıxara bilərsiniz!');
+                return;
+            }
+
+            const amount = parseFloat(withdrawAmount);
+            if (amount > gameData.ton) {
+                alert('Kifayət qədər balansınız yoxdur!');
+                return;
+            }
+
+            // Simulate withdrawal (in real app, this would be processed by backend)
+            gameData.ton -= amount;
+            updateBalance();
+            alert(`${amount} TON çıxarış üçün işlənir. Cüzdanınıza 1-5 dəqiqə ərzində göndəriləcək.`);
+        }
+
+        function openFarming() {
+            document.getElementById('farmingModal').style.display = 'flex';
+            updatePlantStatus();
+            updateInventory();
+        }
+
+        function buyPlant(plantType, price, emoji) {
+            if (gameData.crystals < price) {
+                alert('Kifayət qədər kristalınız yoxdur!');
+                return;
+            }
+
+            if (gameData.plants[plantType]) {
+                alert('Bu bitkini artıq əkmisiz!');
+                return;
+            }
+
+            gameData.crystals -= price;
+            
+            // Plant growth times based on price
+            const growthTimes = {
+                'small': 3 * 60 * 1000, // 3 minutes
+                'palm': 12 * 60 * 60 * 1000, // 12 hours  
+                'cactus': 18 * 60 * 60 * 1000, // 18 hours
+                'sunflower': 20 * 60 * 60 * 1000, // 20 hours
+                'wheat': 24 * 60 * 60 * 1000 // 24 hours
+            };
+
+            gameData.plants[plantType] = {
+                plantedTime: Date.now(),
+                growthTime: growthTimes[plantType],
+                emoji: emoji,
+                price: price,
+                ready: false
+            };
+
+            updateBalance();
+            updatePlantStatus();
+            alert(`${emoji} Bitki əkildi!`);
+        }
+
+        function updatePlantStatus() {
+            Object.keys(gameData.plants).forEach(plantType => {
+                const plant = gameData.plants[plantType];
+                const statusDiv = document.getElementById(plantType + 'PlantStatus');
+                const plantBtn = statusDiv.parentElement.querySelector('.plant-btn');
+                
+                if (plant) {
+                    const currentTime = Date.now();
+                    const timeElapsed = currentTime - plant.plantedTime;
+                    
+                    if (timeElapsed >= plant.growthTime && !plant.ready) {
+                        plant.ready = true;
+                        statusDiv.style.display = 'block';
+                        statusDiv.textContent = 'Hazır!';
+                        statusDiv.classList.add('harvest-ready');
+                        plantBtn.textContent = 'Yığ';
+                        plantBtn.onclick = () => harvestPlant(plantType);
+                    } else if (!plant.ready) {
+                        statusDiv.style.display = 'block';
+                        statusDiv.textContent = 'Əkilib';
+                        statusDiv.classList.remove('harvest-ready');
+                        plantBtn.textContent = 'Gözləyin';
+                        plantBtn.disabled = true;
+                    }
+                } else {
+                    statusDiv.style.display = 'none';
+                    plantBtn.textContent = 'Al';
+                    plantBtn.disabled = false;
+                }
+            });
+        }
+
+        function harvestPlant(plantType) {
+            const plant = gameData.plants[plantType];
+            if (!plant || !plant.ready) return;
+
+            // Give rewards based on plant type
+            const rewards = {
+                'small': { crystals: 50, item: 'crystalBooster' },
+                'palm': { crystals: 200, item: 'rarePickaxe' },
+                'cactus': { crystals: 350, item: 'timeReducer' },
+                'sunflower': { crystals: 400, item: 'ultraHammer' },
+                'wheat': { crystals: 800, item: 'superHammer' }
+            };
+
+            const reward = rewards[plantType];
+            gameData.crystals += reward.crystals;
+            
+            if (plantType === 'wheat') {
+                // Special reward: Free super hammer for 3 hours (only once)
+                gameData.inventory.superHammer += 1;
+                alert(`${plant.emoji} yığıldı! ${reward.crystals} kristal və PULSUZ Super Hammer alındı!`);
+            } else {
+                gameData.inventory[reward.item] = (gameData.inventory[reward.item] || 0) + 1;
+                alert(`${plant.emoji} yığıldı! ${reward.crystals} kristal alındı!`);
+            }
+
+            delete gameData.plants[plantType];
+            updateBalance();
+            updatePlantStatus();
+            updateInventory();
+        }
+
+        function updateInventory() {
+            const inventoryList = document.getElementById('inventoryList');
+            inventoryList.innerHTML = '';
+
+            const items = {
+                'superHammer': { name: 'Super Hammer 🔨', description: '3 saat ərzində mining 3 dəqiqəyə düşür' },
+                'ultraHammer': { name: 'Ultra Hammer ⚡', description: 'Kristal mükafatını 3x artırır' },
+                'rarePickaxe': { name: 'Rare Pickaxe ⛏️', description: 'Mining vaxtını 30% azaldır' },
+                'crystalBooster': { name: 'Kristal Booster 💎', description: 'Kristal mükafatını 50% artırır' },
+                'timeReducer': { name: 'Vaxt Azaldan ⏰', description: 'Mining vaxtını 15% azaldır' }
+            };
+
+            Object.keys(gameData.inventory).forEach(item => {
+                const count = gameData.inventory[item];
+                if (count > 0) {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'inventory-item';
+                    itemDiv.innerHTML = `
+                        <div>
+                            <div>${items[item].name} x${count}</div>
+                            <div style="font-size: 12px; opacity: 0.8;">${items[item].description}</div>
+                        </div>
+                        <button class="use-btn" onclick="useItem('${item}')">İstifadə Et</button>
+                    `;
+                    inventoryList.appendChild(itemDiv);
+                }
+            });
+
+            if (inventoryList.children.length === 0) {
+                inventoryList.innerHTML = '<div style="text-align: center; opacity: 0.7;">Inventar boşdur</div>';
+            }
+        }
+
+        function useItem(itemType) {
+            if (gameData.inventory[itemType] <= 0) return;
+
+            if (itemType === 'superHammer') {
+                gameData.hammerEffectActive = true;
+                gameData.hammerEffectEnd = Date.now() + (3 * 60 * 60 * 1000); // 3 hours
+                gameData.inventory[itemType]--;
+                alert('Super Hammer aktivləşdi! 3 saat ərzində mining 3 dəqiqəyə düşəcək!');
+            }
+            
+            updateInventory();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function updateBalance() {
+            document.getElementById('crystalBalance').textContent = gameData.crystals.toLocaleString();
+            document.getElementById('tonBalance').textContent = gameData.ton.toFixed(4);
+        }
+
+        // Initialize the app
+        updateBalance();
+
+        // Update plant status periodically
+        setInterval(() => {
+            if (document.getElementById('farmingModal').style.display === 'flex') {
+                updatePlantStatus();
+            }
+        }, 10000); // Check every 10 seconds
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
